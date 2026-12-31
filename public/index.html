@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kursauswertung</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+</head><body><div class="container-xl py-3">
+<div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+ <h1 class="m-0 me-auto">Kursauswertung</h1>
+ <select id="sprache" class="form-select w-auto" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="no">Norsk</option><option value="nl">Nederlands</option><option value="fi">Suomi</option><option value="it">Italiano</option></select>
+ <button class="btn" onclick="hilfe.showModal()">Hilfe</button>
+ <button class="btn" onclick="info.showModal()">Info</button>
+</div>
+<dialog id="hilfe"><h2>Hilfe</h2><ul>
+ <li>Symbol eingeben und „Kurse abrufen“ wählen oder eine CSV-Datei importieren.</li>
+ <li>Zeitraum und Fenster (Handelstage) festlegen, dann „Auswerten“.</li>
+ <li>Einzelne Werte lassen sich mit Datum und Schlusskurs speichern oder löschen.</li>
+ <li>Schnittstellen: REST unter /api, OData unter /odata, MCP unter /mcp.</li>
+</ul><form method="dialog"><button class="btn">Schließen</button></form></dialog>
+<dialog id="info"><h2>Info</h2><p>Version 1.0, erstellt mit D und vibe.d. Keine Anlageberatung.</p>
+ <form method="dialog"><button class="btn">Schließen</button></form></dialog>
+<div id="indizes" class="row g-2 mb-3"></div>
+<div id="meldung" class="mb-2" role="status"></div>
+<h2>Gestiegen und gefallen (Handelstage)</h2>
+<div class="d-flex flex-wrap gap-2 mb-2">
+ <textarea id="aktienliste" rows="1" class="form-control flex-fill w-auto" placeholder="Symbole, z. B. SAP.DE, BMW.DE, AAPL"></textarea>
+ <button id="listeLaden" class="btn btn-primary">Liste übernehmen und abrufen</button>
+ <button id="alleAbrufen" class="btn">Alle aktualisieren</button>
+</div>
+<div class="card table-responsive mb-3"><table class="table table-sm table-hover m-0">
+ <thead id="vKopf"></thead><tbody id="vWerte"></tbody></table></div>
+<div class="row g-2 mb-3">
+ <div class="col-md-3"><input id="symbol" class="form-control" placeholder="Symbol, z. B. SAP.DE" list="liste"><datalist id="liste"></datalist></div>
+ <div class="col-6 col-md-2"><input id="von" type="date" value="2000-01-01" class="form-control" aria-label="Von"></div>
+ <div class="col-6 col-md-2"><input id="bis" type="date" class="form-control" aria-label="Bis"></div>
+ <div class="col-md-2"><input id="vergleich" class="form-control" placeholder="Vergleich, z. B. ^GDAXI" list="liste"></div>
+ <div class="col-6 col-md-2"><input id="fenster" type="number" min="2" max="2000" value="20" class="form-control" aria-label="Fenster in Handelstagen" title="Fenster in Handelstagen"></div>
+ <div class="col-auto"><button id="zeigen" class="btn btn-primary">Auswerten</button></div>
+ <div class="col-auto"><button id="abruf" class="btn">Kurse abrufen</button></div>
+ <div class="col-auto"><button id="merken" class="btn">Merken</button></div>
+ <div class="col-auto"><input id="csv" type="file" accept=".csv" class="form-control" aria-label="CSV importieren"></div>
+</div>
+<div class="row g-2 mb-3">
+ <div class="col-6 col-md-2"><input id="eDatum" type="date" class="form-control" aria-label="Datum des Kurses"></div>
+ <div class="col-6 col-md-2"><input id="eKurs" type="number" step="any" min="0" class="form-control" placeholder="Schlusskurs"></div>
+ <div class="col-auto"><button id="speichern" class="btn">Kurs speichern</button></div>
+ <div class="col-auto"><button id="loeschen" class="btn">Kurs löschen</button></div>
+</div>
+<div id="zahlen" class="row g-2 mb-3"></div>
+<div class="card card-body mb-3"><canvas id="chart"></canvas></div>
+<div class="row g-3 mb-3">
+ <div class="col-lg-6"><h2>Drawdown (%)</h2><div class="card card-body"><canvas id="cDrawdown"></canvas></div></div>
+ <div class="col-lg-6"><h2>Jahresrenditen (%)</h2><div class="card card-body"><canvas id="cJahre"></canvas></div></div>
+ <div class="col-lg-6"><h2>Tagesrenditen (Anzahl Tage)</h2><div class="card card-body"><canvas id="cVerteilung"></canvas></div></div>
+ <div class="col-lg-6"><h2>Vergleich (Start = 100)</h2><div class="card card-body"><canvas id="cVergleich"></canvas></div></div>
+</div>
+<h2>Gleitender Mittelwert, Maximum und Minimum</h2>
+<div class="card card-body mb-3"><canvas id="cGleitend"></canvas></div>
+<h2>Gleitende Volatilität p. a. (%)</h2>
+<div class="card card-body mb-3"><canvas id="cVola"></canvas></div>
+<div class="d-flex justify-content-between align-items-center mb-2">
+ <h2 class="m-0">Original und normiert (letzte 30 Tage)</h2>
+ <button id="export" class="btn">Alle als CSV</button></div>
+<div class="card table-responsive mb-3"><table class="table table-sm m-0">
+ <thead><tr><th>Datum</th><th>Schlusskurs</th><th>Normiert (Start = 100)</th></tr></thead><tbody id="werte"></tbody></table></div>
+<h2>Watchlist</h2>
+<div id="watch" class="list-group"></div>
+</div>
+<script src="i18n.js"></script>
+<script>
+uebersetze();
+const $ = id => document.getElementById(id);
+let chart;
+const url = () => '/api/kurse/' + encodeURIComponent($('symbol').value.trim());
+async function api(u, opt) {
+  const r = await fetch(u, opt), d = await r.json();
+  if (!r.ok) throw new Error(d.statusMessage || r.statusText);
+  return d;
+}
+async function lauf(f) {
+  $('meldung').textContent = t('Lädt …');
+  try { await f(); $('meldung').textContent = ''; }
+  catch (e) { $('meldung').textContent = t(e.message); }
+}
+async function zeigen() {
+  const d = await api(url() + '?' + new URLSearchParams({von: $('von').value, bis: $('bis').value, fenster: $('fenster').value}));
+  const k = d.kennzahlen, pct = x => (x * 100).toFixed(1) + ' %';
+  $('zahlen').innerHTML = [['Rendite', pct(k.rendite)], ['Rendite p. a.', pct(k.renditeProJahr)],
+    ['Volatilität p. a.', pct(k.volatilitaet)], ['Max. Drawdown', pct(k.maxDrawdown)],
+    ['Hoch', k.hoch.toFixed(2)], ['Tief', k.tief.toFixed(2)]]
+    .map(([n, w]) => `<div class="col-6 col-md-2"><div class="card card-body p-2"><div class="text-secondary">${t(n)}</div><div class="h2 m-0">${w}</div></div></div>`).join('');
+  const linie = (label, data, borderColor) => ({label: t(label), data, borderColor, pointRadius: 0, borderWidth: 1.5});
+  chart?.destroy();
+  chart = new Chart($('chart'), {type: 'line', data: ausduennen(d.kurse.map(x => x.datum), [
+    linie('Schlusskurs', d.kurse.map(x => x.schluss), '#206bc4'),
+    linie('SMA 50', d.sma50, '#f59f00'), linie('SMA 200', d.sma200, '#d63939')]),
+    options: {animation: false, interaction: {mode: 'index', intersect: false}}});
+  analyse(d);
+  await weitere(d.kurse);
+}
+// Zeichnet höchstens rund 1500 Punkte; je Abschnitt bleiben Minimum und Maximum erhalten.
+// Kennzahlen und Balkendiagramme rechnen weiter mit allen Daten.
+function ausduennen(labels, datasets, max = 1500) {
+  if (labels.length <= max) return {labels, datasets};
+  const w = datasets[0].data, schritt = Math.ceil(labels.length / (max / 2));
+  const wahl = new Set([0, labels.length - 1]);
+  for (let a = 0; a < labels.length; a += schritt) {
+    let lo = a, hi = a;
+    for (let i = a; i < Math.min(a + schritt, labels.length); i++) {
+      if (w[i] < w[lo]) lo = i;
+      if (w[i] > w[hi]) hi = i;
+    }
+    wahl.add(lo).add(hi);
+  }
+  const idx = [...wahl].sort((x, y) => x - y);
+  return {labels: idx.map(i => labels[i]),
+    datasets: datasets.map(d => ({...d, data: idx.map(i => d.data[i])}))};
+}
+const charts = {};
+function male(id, type, labels, datasets) {
+  charts[id]?.destroy();
+  charts[id] = new Chart($(id), {type, data: type === 'line' ? ausduennen(labels, datasets) : {labels, datasets},
+    options: {animation: false, interaction: {mode: 'index', intersect: false},
+      plugins: {legend: {display: datasets.length > 1}}}});
+}
+const reihe = (label, data, farbe, extra = {}) =>
+  ({label: label.replace(/^[^(]+?(?= \(|$)/, t), data, borderColor: farbe, backgroundColor: farbe, pointRadius: 0, borderWidth: 1.5, ...extra});
+const farben = w => w.map(x => x < 0 ? '#d63939' : '#2fb344');
+
+async function weitere(kurse) {
+  const datum = kurse.map(x => x.datum), p = kurse.map(x => x.schluss);
+
+  let spitze = 0;
+  male('cDrawdown', 'line', datum,
+    [reihe('Drawdown', p.map(x => (x / (spitze = Math.max(spitze, x)) - 1) * 100), '#d63939')]);
+
+  // Jahresrendite: Schluss gegen Schluss des Vorjahres (erstes Jahr ab Beginn)
+  const jahre = new Map();
+  kurse.forEach(x => jahre.set(x.datum.slice(0, 4), x.schluss));
+  let basis = p[0];
+  const jr = [...jahre.values()].map(e => { const r = (e / basis - 1) * 100; basis = e; return r; });
+  male('cJahre', 'bar', [...jahre.keys()], [{label: t('Rendite'), data: jr, backgroundColor: farben(jr)}]);
+
+  // Klassen zu 1 %, Ausreißer landen in den Randklassen
+  const klassen = Array.from({length: 11}, (_, i) => i - 5), anzahl = klassen.map(() => 0);
+  for (let i = 1; i < p.length; i++) {
+    const r = Math.round((p[i] / p[i - 1] - 1) * 100);
+    anzahl[Math.max(-5, Math.min(5, r)) + 5]++;
+  }
+  male('cVerteilung', 'bar', klassen.map(k => (k === -5 ? '≤ ' : k === 5 ? '≥ ' : '') + k + ' %'),
+    [{label: t('Tage'), data: anzahl, backgroundColor: farben(klassen)}]);
+
+  charts.cVergleich?.destroy();
+  const s = $('vergleich').value.trim();
+  if (!s) return;
+  const d = await api('/api/kurse/' + encodeURIComponent(s) + '?' +
+    new URLSearchParams({von: $('von').value, bis: $('bis').value}));
+  const andere = new Map(d.kurse.map(x => [x.datum, x.schluss]));
+  const gemeinsam = kurse.filter(x => andere.has(x.datum));
+  if (gemeinsam.length < 2) throw new Error('Keine gemeinsamen Handelstage für den Vergleich');
+  const a0 = gemeinsam[0].schluss, b0 = andere.get(gemeinsam[0].datum);
+  male('cVergleich', 'line', gemeinsam.map(x => x.datum), [
+    reihe($('symbol').value.toUpperCase(), gemeinsam.map(x => x.schluss / a0 * 100), '#206bc4'),
+    reihe(s.toUpperCase(), gemeinsam.map(x => andere.get(x.datum) / b0 * 100), '#f59f00')]);
+}
+async function einzeln(loeschen) {
+  const datum = $('eDatum').value, wert = $('eKurs').value;
+  if (!$('symbol').value.trim() || !datum || (!loeschen && !wert)) throw new Error('Symbol, Datum und Kurs angeben');
+  if (loeschen) {
+    if (!confirm('Kurs vom ' + datum + ' löschen?')) return;
+    await api(url() + '/' + datum, {method: 'DELETE'});
+  } else {
+    await api(url(), {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({datum, schluss: Number(wert)})});
+  }
+  await symbole(); await uebersicht();
+  // Ab zwei Kursen gibt es etwas auszuwerten
+  await zeigen().catch(() => {});
+}
+$('speichern').onclick = () => lauf(() => einzeln(false));
+$('loeschen').onclick = () => lauf(() => einzeln(true));
+let letzte;
+function analyse(d) {
+  letzte = d;
+  const datum = d.kurse.map(x => x.datum), n = ' (' + $('fenster').value + ' Tage)';
+  male('cGleitend', 'line', datum, [
+    reihe('Schlusskurs', d.kurse.map(x => x.schluss), '#206bc4'),
+    reihe('Mittelwert' + n, d.mittel, '#f59f00'),
+    reihe('Maximum' + n, d.max, '#2fb344'),
+    reihe('Minimum' + n, d.min, '#d63939')]);
+  male('cVola', 'line', datum,
+    [reihe('Volatilität' + n, d.vola.map(x => x === null ? null : x * 100), '#ae3ec9')]);
+  $('werte').replaceChildren(...d.kurse.map((x, i) => {
+    const z = document.createElement('tr');
+    [x.datum, x.schluss.toFixed(2), d.normiert[i].toFixed(2)].forEach(w => z.insertCell().textContent = w);
+    return z;
+  }).slice(-30).reverse());
+}
+$('export').onclick = () => lauf(async () => {
+  if (!letzte) throw new Error('Zuerst einen Wert auswerten');
+  const zahl = x => x === null ? '' : String(x).replace('.', ',');
+  const zeilen = letzte.kurse.map((x, i) => [x.datum, zahl(x.schluss),
+    ...['normiert', 'mittel', 'max', 'min', 'vola'].map(n => zahl(letzte[n][i]))].join(';'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['Datum;Schlusskurs;Normiert;Mittelwert;Maximum;Minimum;Volatilitaet\n'
+    + zeilen.join('\n')], {type: 'text/csv'}));
+  a.download = 'analyse.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+async function symbole() {
+  $('liste').replaceChildren(...(await api('/api/symbole')).map(s => new Option(s)));
+}
+async function lade(pfad, body) {
+  await api(url() + pfad, {method: 'POST', body});
+  await symbole(); await zeigen();
+}
+$('zeigen').onclick = () => lauf(zeigen);
+$('abruf').onclick = () => lauf(() => lade('/abruf'));
+$('csv').onchange = e => lauf(async () => {
+  await lade('/csv', await e.target.files[0].text()); e.target.value = '';
+});
+function waehle(s) { $('symbol').value = s; lauf(zeigen); }
+const text = x => x.kurs === null ? x.symbol + ': ' + t('noch keine Kurse')
+  : `${x.symbol}: ${x.kurs.toFixed(2)} (${(x.aenderung * 100).toFixed(2)} %), ${t('Stand')} ${x.datum}`;
+function knopf(label, klasse, klick) {
+  const b = document.createElement('button');
+  b.textContent = label; b.className = klasse; b.onclick = klick;
+  return b;
+}
+let sortierung = {spalte: -1, ab: false}, verlauf; // Spalte -1 = Symbol, sonst Index der Periode
+function zeichneVerlauf() {
+  const {perioden, aktien} = verlauf, {spalte, ab} = sortierung;
+  const kopf = document.createElement('tr');
+  const spalteKopf = (label, i, klasse) => {
+    const th = document.createElement('th');
+    th.className = klasse;
+    th.ariaSort = spalte === i ? (ab ? 'descending' : 'ascending') : 'none';
+    th.append(knopf(label + (spalte === i ? (ab ? ' ↓' : ' ↑') : ''), 'btn btn-link btn-sm p-0', () => {
+      sortierung = {spalte: i, ab: spalte === i ? !ab : i >= 0};
+      zeichneVerlauf();
+    }));
+    kopf.append(th);
+    return th;
+  };
+  const einfach = label => {
+    const th = document.createElement('th');
+    th.textContent = label; th.className = 'text-end'; kopf.append(th);
+  };
+  spalteKopf(t('Aktie'), -1, '');
+  einfach(t('Stand')); einfach(t('Schlusskurs'));
+  perioden.forEach((p, i) => {
+    const w = aktien.map(a => a.werte[i]).filter(x => x !== null), zahl = document.createElement('div');
+    zahl.textContent = `▲ ${w.filter(x => x > 0).length}  ▼ ${w.filter(x => x < 0).length}`;
+    zahl.className = 'text-secondary text-nowrap';
+    spalteKopf(p + ' ' + t('Tage'), i, 'text-end').append(zahl);
+  });
+  $('vKopf').replaceChildren(kopf);
+  const sortiert = [...aktien].sort((a, b) => {
+    if (spalte < 0) return a.symbol.localeCompare(b.symbol) * (ab ? -1 : 1);
+    const x = a.werte[spalte], y = b.werte[spalte];
+    if (x === null || y === null) return (x === null) - (y === null); // ohne Wert immer unten
+    return (x - y) * (ab ? -1 : 1);
+  });
+  $('vWerte').replaceChildren(...sortiert.map(a => {
+    const z = document.createElement('tr');
+    z.insertCell().append(knopf(a.symbol, 'btn btn-link btn-sm p-0', () => waehle(a.symbol)));
+    const zelle = (w, klasse = '') => {
+      const c = z.insertCell(); c.textContent = w; c.className = 'text-end text-nowrap ' + klasse;
+    };
+    zelle(a.datum || '–'); zelle(a.kurs === null ? '–' : a.kurs.toFixed(2));
+    a.werte.forEach(w => w === null ? zelle('–', 'text-secondary')
+      : zelle((w > 0 ? '▲ +' : w < 0 ? '▼ ' : '') + (w * 100).toFixed(2) + ' %', w > 0 ? 'text-green' : w < 0 ? 'text-red' : ''));
+    return z;
+  }));
+}
+async function alleAbrufen() {
+  const r = await api('/api/abruf', {method: 'POST'});
+  await symbole(); await uebersicht();
+  const fehler = r.filter(x => x.fehler);
+  if (fehler.length) throw new Error(t('Abruf fehlgeschlagen') + ': ' + fehler.map(x => `${x.symbol} (${x.fehler})`).join(', '));
+}
+$('alleAbrufen').onclick = () => lauf(alleAbrufen);
+$('listeLaden').onclick = () => lauf(async () => {
+  await api('/api/watchlist', {method: 'POST', body: $('aktienliste').value});
+  $('aktienliste').value = '';
+  await alleAbrufen();
+});
+async function uebersicht() {
+  verlauf = await api('/api/veraenderungen');
+  zeichneVerlauf();
+  const d = await api('/api/uebersicht');
+  $('indizes').replaceChildren(...d.indizes.map(x =>
+    knopf(text(x), 'col-md-3 btn', () => waehle(x.symbol))));
+  $('watch').replaceChildren(...d.watchlist.map(x => {
+    const z = document.createElement('div');
+    z.className = 'list-group-item d-flex gap-2';
+    z.append(knopf(text(x), 'btn btn-link me-auto', () => waehle(x.symbol)),
+      knopf(t('Entfernen'), 'btn btn-sm', () => lauf(async () => {
+        await api('/api/watchlist/' + encodeURIComponent(x.symbol), {method: 'DELETE'});
+        await uebersicht();
+      })));
+    return z;
+  }));
+}
+$('merken').onclick = () => lauf(async () => {
+  await api('/api/watchlist/' + encodeURIComponent($('symbol').value.trim()), {method: 'POST'});
+  await uebersicht();
+});
+lauf(async () => { await symbole(); await uebersicht(); });
+</script></body></html>

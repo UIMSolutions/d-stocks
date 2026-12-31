@@ -1,0 +1,16 @@
+name "d-stocks"
+description "Auswertung historischer Aktienkurse"
+dependency "vibe-d" version="~>0.10"
+dependency "d2sqlite3" version="~>1.0"
+
+configuration "server" {
+    targetType "executable"
+    mainSourceFile "source/app.d"
+}
+
+configuration "desktop" {
+    targetType "executable"
+    mainSourceFile "source/app.d"
+    versions "Desktop"
+    libs "webview"
+}
