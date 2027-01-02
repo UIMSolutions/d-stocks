@@ -1,0 +1,3 @@
+datalist#symbolliste
+	- foreach (s; symbole)
+		option(value=s)

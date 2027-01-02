@@ -1,0 +1,6 @@
+extends layout
+block inhalt
+	.alert.alert-danger(role="alert")
+		span= text
+		|  (#{code})
+	a.btn(href="/") Übersicht

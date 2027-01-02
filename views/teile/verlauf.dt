@@ -1,0 +1,47 @@
+- import std.algorithm : count, map;
+- import uim.myapp.presentation.web.seite;
+#verlauf
+	.row.g-2.mb-3
+		- foreach (x; indizes)
+			.col-sm-6.col-lg-3
+				a.card.card-body.p-2.text-reset(href=analyseLink(x.symbol))
+					.text-secondary(translate="no")= x.symbol
+					- if (x.datum.length)
+						.h2.m-0= zahl(x.kurs)
+						div
+							span(class=farbe(x.aenderung))= prozent(x.aenderung)
+							span.text-secondary.ms-2= x.datum
+					- else
+						div noch keine Kurse
+	h2 Gestiegen und gefallen (Handelstage)
+	.card.table-responsive
+		table.table.table-sm.table-hover.m-0
+			thead
+				tr(hx-target="#verlauf", hx-select="#verlauf", hx-swap="outerHTML")
+					th(aria-sort=sortierung.aria(-1))
+						a(href=sortierung.link(-1), hx-get=sortierung.link(-1))
+							span Aktie
+							|  #{sortierung.pfeil(-1)}
+					th.text-end Stand
+					th.text-end Schlusskurs
+					- foreach (i, p; perioden)
+						- const s = cast(int) i;
+						th.text-end(aria-sort=sortierung.aria(s))
+							a(href=sortierung.link(s), hx-get=sortierung.link(s))
+								| #{p} 
+								span Tage
+								|  #{sortierung.pfeil(s)}
+							.text-secondary.text-nowrap ▲ #{aktien.count!(a => a.werte[i] > 0)} ▼ #{aktien.count!(a => a.werte[i] < 0)}
+			tbody
+				- foreach (a; aktien)
+					tr
+						td
+							a(href=analyseLink(a.symbol), translate="no")= a.symbol
+						td.text-end.text-nowrap= a.datum.length ? a.datum : "–"
+						td.text-end= zahl(a.kurs)
+						- foreach (w; a.werte)
+							td.text-end.text-nowrap(class=farbe(w))= prozent(w)
+				- if (!aktien.length)
+					tr
+						td(colspan="9")
+							a(href="/watchlist") Die Watchlist ist noch leer.

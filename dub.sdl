@@ -1,7 +1,9 @@
 name "d-stocks"
 description "Auswertung historischer Aktienkurse"
-dependency "vibe-d" version="~>0.10"
+dependency "vibe-d" version="~>0.10.7"
 dependency "d2sqlite3" version="~>1.0"
+dependency "uim-foundation:core" version="~>0.3.0"
+stringImportPaths "views"
 
 configuration "server" {
     targetType "executable"

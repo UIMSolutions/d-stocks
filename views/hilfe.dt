@@ -1,0 +1,10 @@
+extends layout
+block inhalt
+	.card.card-body
+		ul
+			li Symbol eingeben und „Kurse abrufen“ wählen oder eine CSV-Datei importieren.
+			li Zeitraum und Fenster (Handelstage) festlegen, dann „Auswerten“.
+			li Einzelne Werte lassen sich mit Datum und Schlusskurs speichern oder löschen.
+			li Schnittstellen: REST unter /api, OData unter /odata, MCP unter /mcp.
+		h2 Info
+		p.m-0 Version 1.0, erstellt mit D und vibe.d. Keine Anlageberatung.

@@ -1,0 +1,20 @@
+extends layout
+block skripte
+	script(src="/static/vendor/chart.umd.js", defer)
+	script(src="/static/js/diagramme.js", defer)
+	script(src="/static/js/vergleich.js", defer)
+block inhalt
+	form#auswahl.d-flex.flex-wrap.gap-2.align-items-end.mb-3
+		div
+			label.form-label(for="symbol") Symbol
+			input#symbol.form-control(required, list="symbolliste", placeholder="Symbol, z. B. SAP.DE")
+			include teile/symbole
+		div
+			label.form-label(for="vergleich") Vergleich
+			input#vergleich.form-control(required, list="symbolliste", placeholder="Vergleich, z. B. ^GDAXI")
+		include teile/zeitraum
+		button.btn.btn-primary(type="submit") Vergleichen
+	#ergebnis(hidden)
+		h2 Vergleich (Start = 100)
+		.card.card-body
+			canvas#cVergleich

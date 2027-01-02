@@ -1,0 +1,11 @@
+select#sprache.form-select.w-auto(aria-label="Sprache / Language")
+	option(value="de") Deutsch
+	option(value="en") English
+	option(value="es") Español
+	option(value="ja") 日本語
+	option(value="fr") Français
+	option(value="tr") Türkçe
+	option(value="no") Norsk
+	option(value="nl") Nederlands
+	option(value="fi") Suomi
+	option(value="it") Italiano

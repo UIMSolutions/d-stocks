@@ -1,0 +1,7 @@
+extends layout
+block inhalt
+	form.mb-3(hx-post="/web/watchlist/aufnehmen", hx-target="#liste", hx-swap="outerHTML", hx-disabled-elt="find button")
+		label.form-label(for="symbole") Aktien aufnehmen
+		textarea#symbole.form-control.mb-2(name="symbole", rows="3", required, placeholder="Symbole, z. B. SAP.DE, BMW.DE, AAPL")
+		button.btn.btn-primary(type="submit") Liste übernehmen und abrufen
+	include teile/watchlist

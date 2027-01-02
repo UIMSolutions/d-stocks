@@ -1,0 +1,47 @@
+doctype html
+- import uim.myapp.presentation.web.seite;
+html(lang="de")
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width,initial-scale=1")
+		meta(name="htmx-config", content='{"includeIndicatorStyles":false,"allowEval":false}')
+		title #{seite.titel} – Kursauswertung
+		link(rel="icon", href="/static/favicon.svg")
+		link(rel="stylesheet", href="/static/vendor/tabler.min.css")
+		link(rel="stylesheet", href="/static/app.css")
+		script(src="/static/vendor/tabler.min.js", defer)
+		script(src="/static/vendor/htmx.min.js", defer)
+		script(src="/static/js/i18n.js", defer)
+		script(src="/static/js/basis.js", defer)
+		block skripte
+	body(data-titel=seite.titel)
+		.page
+			header.navbar.navbar-expand-lg.d-print-none
+				.container-xl
+					button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#menue", aria-controls="menue", aria-expanded="false", aria-label="Menü")
+						span.navbar-toggler-icon
+					a.navbar-brand(href="/") Kursauswertung
+					#menue.collapse.navbar-collapse
+						ul.navbar-nav.me-auto
+							- void punkt(string pfad, string titel)
+								li.nav-item(class=seite.pfad == pfad ? "active" : "")
+									a.nav-link(href=pfad, aria-current=seite.pfad == pfad ? "page" : null)= titel
+							- punkt("/", "Übersicht");
+							- punkt("/analyse", "Analyse");
+							- punkt("/vergleich", "Vergleich");
+							- punkt("/kurse", "Kurse");
+							- punkt("/watchlist", "Watchlist");
+							- if (seite.benutzer.istAdmin)
+								- punkt("/benutzer", "Benutzer");
+							- punkt("/hilfe", "Hilfe");
+						.d-flex.flex-wrap.gap-2.align-items-center
+							include teile/sprache
+							- if (seite.benutzer.name.length)
+								a.btn(href="/konto", title="Konto", translate="no")= seite.benutzer.name
+								form(method="post", action="/abmelden")
+									button.btn(type="submit") Abmelden
+			.page-wrapper
+				.container-xl.py-3
+					h1= seite.titel
+					#meldung(role="status")
+					block inhalt

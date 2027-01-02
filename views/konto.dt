@@ -1,0 +1,18 @@
+extends layout
+block inhalt
+	.row.g-3
+		.col-lg-6
+			form.card.card-body.h-100(hx-post="/web/konto/kennwort", hx-swap="none", hx-disabled-elt="find button", data-leeren)
+				h2 Kennwort ändern
+				input(type="text", name="benutzer", value=seite.benutzer.name, autocomplete="username", hidden)
+				.mb-3
+					label.form-label(for="bisher") Bisheriges Kennwort
+					input#bisher.form-control(type="password", name="bisher", required, autocomplete="current-password")
+				.mb-3
+					label.form-label(for="neu") Neues Kennwort
+					input#neu.form-control(type="password", name="neu", required, minlength="10", maxlength="200", autocomplete="new-password")
+					small.form-hint Kennwort: 10 bis 200 Zeichen
+				div
+					button.btn.btn-primary(type="submit") Kennwort ändern
+		.col-lg-6
+			include teile/schluessel

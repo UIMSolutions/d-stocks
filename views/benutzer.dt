@@ -1,0 +1,18 @@
+extends layout
+block inhalt
+	form.card.card-body.mb-3(hx-post="/web/benutzer/anlegen", hx-target="#benutzerliste", hx-swap="outerHTML", hx-disabled-elt="find button", data-leeren, autocomplete="off")
+		h2 Neuer Benutzer
+		.d-flex.flex-wrap.gap-2.align-items-end
+			div
+				label.form-label(for="name") Benutzername
+				input#name.form-control(name="name", required, maxlength="40", autocapitalize="none")
+			div
+				label.form-label(for="kennwort") Kennwort
+				input#kennwort.form-control(type="password", name="kennwort", required, minlength="10", maxlength="200", autocomplete="new-password")
+			div
+				label.form-label(for="rolle") Rolle
+				select#rolle.form-select(name="rolle")
+					option(value="benutzer") Benutzer
+					option(value="admin") Administrator
+			button.btn.btn-primary(type="submit") Anlegen
+	include teile/benutzerliste

@@ -1,0 +1,26 @@
+- import uim.myapp.presentation.web.seite;
+#kursliste
+	- if (symbol.length)
+		.d-flex.justify-content-between.align-items-center.mb-2
+			h2.m-0
+				span(translate="no")= symbol
+				| : 
+				span Letzte 30 Kurse
+			a.btn(href=analyseLink(symbol)) Auswerten
+		.card.table-responsive
+			table.table.table-sm.m-0
+				thead
+					tr
+						th Datum
+						th.text-end Schlusskurs
+						th
+				tbody
+					- foreach (k; letzte)
+						tr
+							td= k.datum
+							td.text-end= zahl(k.schluss)
+							td.text-end
+								button.btn.btn-sm(hx-post="/web/kurse/loeschen", hx-vals=werte(["symbol": symbol, "datum": k.datum]), hx-target="#kursliste", hx-swap="outerHTML", hx-confirm="Wirklich löschen?") Löschen
+					- if (!letzte.length)
+						tr
+							td(colspan="3") noch keine Kurse

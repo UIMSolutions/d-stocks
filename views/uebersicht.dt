@@ -1,0 +1,4 @@
+extends layout
+block inhalt
+	button.btn.btn-primary.mb-3(hx-post="/web/abruf", hx-target="#verlauf", hx-swap="outerHTML", hx-disabled-elt="this") Alle aktualisieren
+	include teile/verlauf

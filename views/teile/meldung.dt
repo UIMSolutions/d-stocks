@@ -1,0 +1,5 @@
+#meldung(role="status", hx-swap-oob="true")
+	.alert(class=meldung.fehler ? "alert-danger" : "alert-success")
+		span= meldung.text
+		- if (meldung.zusatz.length)
+			| : #{meldung.zusatz}

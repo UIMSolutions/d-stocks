@@ -1,0 +1,31 @@
+extends layout
+block inhalt
+	form.card.card-body.mb-3(method="get", action="/kurse")
+		label.form-label(for="symbol") Symbol
+		.d-flex.flex-wrap.gap-2
+			input#symbol.form-control.w-auto(name="symbol", value=symbol, required, list="symbolliste", placeholder="Symbol, z. B. SAP.DE")
+			include teile/symbole
+			button.btn(type="submit") Anzeigen
+			button.btn.btn-primary(type="button", hx-post="/web/kurse/abruf", hx-include="#symbol", hx-target="#kursliste", hx-swap="outerHTML", hx-disabled-elt="this") Kurse abrufen
+			button.btn(type="button", hx-post="/web/kurse/merken", hx-include="#symbol", hx-target="#kursliste", hx-swap="outerHTML") Merken
+	.row.g-3.mb-3
+		.col-lg-6
+			form.card.card-body.h-100(hx-post="/web/kurse/speichern", hx-include="#symbol", hx-target="#kursliste", hx-swap="outerHTML")
+				h2 Einzelner Kurs
+				.d-flex.flex-wrap.gap-2.align-items-end
+					div
+						label.form-label(for="datum") Datum
+						input#datum.form-control(type="date", name="datum", required)
+					div
+						label.form-label(for="schluss") Schlusskurs
+						input#schluss.form-control(type="number", name="schluss", step="any", min="0", required)
+					button.btn(type="submit") Kurs speichern
+		.col-lg-6
+			form.card.card-body.h-100(hx-post="/web/kurse/csv", hx-encoding="multipart/form-data", hx-include="#symbol", hx-target="#kursliste", hx-swap="outerHTML", hx-disabled-elt="find button")
+				h2 CSV importieren
+				.d-flex.flex-wrap.gap-2.align-items-end
+					div
+						label.form-label(for="csv") CSV-Datei
+						input#csv.form-control(type="file", name="csv", accept=".csv", required)
+					button.btn(type="submit") Importieren
+	include teile/kursliste

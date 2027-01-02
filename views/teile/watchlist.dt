@@ -1,0 +1,23 @@
+- import uim.myapp.presentation.web.seite;
+#liste.card.table-responsive
+	table.table.table-sm.table-hover.m-0
+		thead
+			tr
+				th Aktie
+				th.text-end Schlusskurs
+				th.text-end Veränderung
+				th.text-end Stand
+				th
+		tbody
+			- foreach (x; liste)
+				tr
+					td
+						a(href=analyseLink(x.symbol), translate="no")= x.symbol
+					- if (x.datum.length)
+						td.text-end= zahl(x.kurs)
+						td.text-end(class=farbe(x.aenderung))= prozent(x.aenderung)
+						td.text-end= x.datum
+					- else
+						td.text-secondary(colspan="3") noch keine Kurse
+					td.text-end
+						button.btn.btn-sm(hx-post="/web/watchlist/entfernen", hx-vals=werte(["symbol": x.symbol]), hx-target="#liste", hx-swap="outerHTML") Entfernen

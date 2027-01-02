@@ -1,0 +1,31 @@
+- import uim.myapp.domain.enumerations.rolle;
+- import uim.myapp.presentation.web.seite;
+#benutzerliste.card.table-responsive
+	table.table.m-0(hx-target="#benutzerliste", hx-swap="outerHTML")
+		thead
+			tr
+				th Benutzername
+				th Rolle
+				th Status
+				th Erstellt
+				th Neues Kennwort
+				th
+		tbody
+			- foreach (b; liste)
+				- const angabe = werte(["name": b.name]);
+				tr
+					td(translate="no")= b.name
+					td
+						select.form-select.w-auto(name="rolle", aria-label="Rolle", hx-post="/web/benutzer/rolle", hx-trigger="change", hx-vals=angabe)
+							option(value="benutzer", selected=b.rolle == Rolle.benutzer) Benutzer
+							option(value="admin", selected=b.rolle == Rolle.admin) Administrator
+					td
+						span.badge(class=b.aktiv ? "bg-green-lt" : "bg-red-lt")= b.aktiv ? "Aktiv" : "Gesperrt"
+					td.text-nowrap= b.erstellt
+					td
+						form.d-flex.gap-2(hx-post="/web/benutzer/kennwort", hx-vals=angabe)
+							input.form-control(type="password", name="kennwort", required, minlength="10", maxlength="200", aria-label="Neues Kennwort", autocomplete="new-password")
+							button.btn(type="submit") Setzen
+					td.text-end.text-nowrap
+						button.btn.me-2(hx-post=b.aktiv ? "/web/benutzer/sperren" : "/web/benutzer/entsperren", hx-vals=angabe)= b.aktiv ? "Sperren" : "Entsperren"
+						button.btn.btn-outline-danger(hx-post="/web/benutzer/loeschen", hx-vals=angabe, hx-confirm="Wirklich löschen?") Löschen

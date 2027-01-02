@@ -1,0 +1,13 @@
+#schluessel.card.card-body.h-100
+	h2 API-Schlüssel
+	p Für REST, OData und MCP. Der Schlüssel hat dieselben Rechte an den Kursen wie das Konto.
+	- if (neuerSchluessel.length)
+		.alert.alert-warning
+			p Der Schlüssel wird nur einmal angezeigt.
+			code.text-break(translate="no")= neuerSchluessel
+	.d-flex.flex-wrap.gap-2(hx-target="#schluessel", hx-swap="outerHTML")
+		- if (hatSchluessel)
+			button.btn(hx-post="/web/konto/schluessel", hx-confirm="Der bisherige Schlüssel wird ungültig. Fortfahren?") Schlüssel ersetzen
+			button.btn(hx-post="/web/konto/schluessel/loeschen", hx-confirm="Wirklich löschen?") Löschen
+		- else
+			button.btn.btn-primary(hx-post="/web/konto/schluessel") Schlüssel erzeugen
